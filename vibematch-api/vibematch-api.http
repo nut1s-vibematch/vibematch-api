@@ -1,0 +1,6 @@
+@vibematch_api_HostAddress = http://localhost:5121
+
+GET {{vibematch_api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

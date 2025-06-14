@@ -1,0 +1,7 @@
+﻿services:
+  vibematch-api:
+    image: vibematch-api
+    build:
+      context: .
+      dockerfile: vibematch-api/Dockerfile
+
