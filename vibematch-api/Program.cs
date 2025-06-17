@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using vibematch_api.Database;
 using vibematch_api.Interfaces;
+using vibematch_api.Models;
 using vibematch_api.Services;
 using vibematch_api.Utils;
 
@@ -16,8 +17,10 @@ builder.Services.AddControllers().AddJsonOptions(opts =>
 });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddDataProtection();
 
 builder.Services.Configure<SpotifySettings>(builder.Configuration.GetSection("Spotify"));
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddHttpClient();
 
 builder.Services.AddScoped<ISpotifyService, SpotifyService>();

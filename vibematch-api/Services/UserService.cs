@@ -1,13 +1,15 @@
-﻿using vibematch_api.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using vibematch_api.Database;
+using vibematch_api.Interfaces;
 using vibematch_api.Models;
 
 namespace vibematch_api.Services;
 
-public class UserService : IUserService
+public class UserService(ApplicationDbContext db) : IUserService
 {
     public async Task<User> CreateOrUpdateSpotifyUserAsync(SpotifyUser spotifyUser, string encryptedRefreshToken)
     {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.SpotifyId == spotifyUser.Id);
+        var user = await db.Users.FirstOrDefaultAsync(u => u.SpotifyId == spotifyUser.Id);
 
         if (user == null)
         {
@@ -18,7 +20,7 @@ public class UserService : IUserService
                 DisplayName = spotifyUser.DisplayName,
                 EncryptedRefreshToken = encryptedRefreshToken
             };
-            _db.Users.Add(user);
+            db.Users.Add(user);
         }
         else
         {
@@ -27,7 +29,7 @@ public class UserService : IUserService
             user.Email = spotifyUser.Email;
         }
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
         return user;
     }
 }

@@ -17,7 +17,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
     [Produces("application/json")]
     [ProducesResponseType(302)]
     [ProducesResponseType(500)]
-    public IActionResult Authorize()
+    public IActionResult Login()
     {
         try
         {
@@ -27,7 +27,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
             query["client_id"] = _spotifySettings.ClientId;
             query["response_type"] = "code";
             query["redirect_uri"] = _spotifySettings.RedirectUri;
-            query["scope"] = "user-top-read user-read-email";
+            query["scope"] = "user-top-read user-read-email user-read-private";
             query["state"] = state;
 
             var url = $"https://accounts.spotify.com/authorize?{query}";
