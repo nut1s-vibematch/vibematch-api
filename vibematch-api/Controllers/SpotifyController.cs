@@ -22,6 +22,15 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
         try
         {
             var state = Guid.NewGuid().ToString();
+            var isDev = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development";
+            
+            Response.Cookies.Append("spotify_auth_state", state, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = !isDev,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTimeOffset.UtcNow.AddMinutes(10)
+            });
 
             var query = HttpUtility.ParseQueryString(string.Empty);
             query["client_id"] = _spotifySettings.ClientId;
@@ -32,6 +41,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
 
             var url = $"https://accounts.spotify.com/authorize?{query}";
 
+            Console.WriteLine("STATE: " + state);
             return Redirect(url);
         }
         catch (Exception)
@@ -51,7 +61,11 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
         if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(state))
             return BadRequest("Code or state is missing");
 
-        // TODO: сверка state с сохранённым (куки/сессия) для защиты от CSRF
+        Console.WriteLine("COOKIE: " + Request.Cookies["spotify_auth_state"]);
+        if (!Request.Cookies.TryGetValue("spotify_auth_state", out var storedState) || storedState != state)
+            return BadRequest("Invalid state");
+        
+        Response.Cookies.Delete("spotify_auth_state");
 
         try
         {
