@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using vibematch_api.Database;
 using vibematch_api.Interfaces;
+using vibematch_api.MappingProfiles;
 using vibematch_api.Services;
 using vibematch_api.Utils;
 
@@ -87,6 +88,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Encoding.UTF8.GetBytes(jwtConfig.Key))
         };
     });
+builder.Services.AddAutoMapper(typeof(UserMappingProfile));
 
 builder.Services.AddScoped<ISpotifyService, SpotifyService>();
 builder.Services.AddScoped<ICryptoService, CryptoService>();

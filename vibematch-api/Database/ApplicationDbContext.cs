@@ -30,6 +30,19 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.Property(u => u.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
+        
+        modelBuilder.Entity<UserImage>(entity =>
+        {
+            entity.HasKey(ui => ui.Id);
+
+            entity.Property(ui => ui.Url)
+                .IsRequired();
+            
+            entity.HasOne(ui => ui.User)
+                .WithMany(u => u.Images)
+                .HasForeignKey("UserId")
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
     
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
