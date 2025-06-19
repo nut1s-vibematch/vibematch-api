@@ -1,7 +1,10 @@
-﻿using System.Web;
+﻿using System.Security.Claims;
+using System.Web;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using vibematch_api.Interfaces;
+using vibematch_api.Models;
 using vibematch_api.Utils;
 
 namespace vibematch_api.Controllers;
@@ -14,20 +17,18 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
     private readonly SpotifySettings _spotifySettings = spotifySettings.Value;
     
     [HttpGet("login")]
-    [Produces("application/json")]
-    [ProducesResponseType(302)]
-    [ProducesResponseType(500)]
+    [ProducesResponseType(typeof(void),302)]
+    [ProducesResponseType(typeof(Response), 500)]
     public IActionResult Login()
     {
         try
         {
             var state = Guid.NewGuid().ToString();
-            var isDev = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development";
             
             Response.Cookies.Append("spotify_auth_state", state, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = !isDev,
+                Secure = true,
                 SameSite = SameSiteMode.Lax,
                 Expires = DateTimeOffset.UtcNow.AddMinutes(10)
             });
@@ -51,11 +52,12 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
     }
     
     [HttpGet("callback")]
+    [ApiExplorerSettings(IgnoreApi = true)]
     [Produces("application/json")]
-    [ProducesResponseType(200)]
-    [ProducesResponseType(400)]
-    [ProducesResponseType(401)]
-    [ProducesResponseType(500)]
+    [ProducesResponseType(typeof(TokenResponse), 200)]
+    [ProducesResponseType(typeof(Response), 400)]
+    [ProducesResponseType(typeof(void),401)]
+    [ProducesResponseType(typeof(Response), 500)]
     public async Task<IActionResult> Callback([FromQuery] string code, [FromQuery] string state)
     {
         if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(state))
@@ -78,8 +80,8 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
 
             if (spotifyUser == null)
                 return Unauthorized("Failed to retrieve user profile");
-
-            var encryptedRefresh = cryptoService.Encrypt(tokenResponse.RefreshToken);
+            
+            var encryptedRefresh = cryptoService.Encrypt(tokenResponse.RefreshToken!);
 
             var user = await userService.CreateOrUpdateSpotifyUserAsync(spotifyUser, encryptedRefresh);
 
@@ -91,5 +93,42 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
         {
             return StatusCode(500, "Internal Server Error");
         }
+    }
+    
+    [Authorize]
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(TokenResponse), 200)]
+    [ProducesResponseType(typeof(void),401)]
+    [ProducesResponseType(typeof(void),403)]
+    [ProducesResponseType(typeof(Response), 500)]
+    public async Task<IActionResult> RefreshAccessToken()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized("User not found");
+
+        var user = await userService.GetByIdAsync(Guid.Parse(userId));
+        if (user == null)
+            return Unauthorized("User not found");
+
+        if (string.IsNullOrEmpty(user.EncryptedRefreshToken))
+            return Forbid();
+
+        var refreshToken = cryptoService.Decrypt(user.EncryptedRefreshToken);
+
+        var tokenResponse = await spotifyService.RefreshAccessTokenAsync(refreshToken);
+
+        if (tokenResponse == null || string.IsNullOrEmpty(tokenResponse.AccessToken))
+            return Unauthorized("Failed to update the access token");
+
+        if (!string.IsNullOrEmpty(tokenResponse.RefreshToken))
+        {
+            user.EncryptedRefreshToken = cryptoService.Encrypt(tokenResponse.RefreshToken);
+            await userService.UpdateAsync(user);
+        }
+
+        var newJwt = jwtService.GenerateJwt(user);
+
+        return Ok(new { token = newJwt });
     }
 }

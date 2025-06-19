@@ -1,4 +1,4 @@
-﻿namespace vibematch_api.Models;
+﻿namespace vibematch_api.Utils;
 
 public class JwtOptions
 {

@@ -49,4 +49,28 @@ public class SpotifyService(IHttpClientFactory httpClientFactory, IOptions<Spoti
         var json = await response.Content.ReadAsStringAsync();
         return JsonSerializer.Deserialize<SpotifyUser>(json);
     }
+    
+    public async Task<SpotifyTokenResponse?> RefreshAccessTokenAsync(string refreshToken)
+    {
+        var client = httpClientFactory.CreateClient();
+
+        var request = new HttpRequestMessage(HttpMethod.Post, "https://accounts.spotify.com/api/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "grant_type", "refresh_token" },
+                { "refresh_token", refreshToken },
+                { "client_id", _settings.ClientId },
+                { "client_secret", _settings.ClientSecret }
+            })
+        };
+
+        var response = await client.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        var json = await response.Content.ReadAsStringAsync();
+        Console.WriteLine(json);
+        return JsonSerializer.Deserialize<SpotifyTokenResponse>(json);
+    }
 }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using vibematch_api.Interfaces;
 using vibematch_api.Models;
+using vibematch_api.Utils;
 
 namespace vibematch_api.Services;
 

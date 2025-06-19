@@ -32,4 +32,15 @@ public class UserService(ApplicationDbContext db) : IUserService
         await db.SaveChangesAsync();
         return user;
     }
+    
+    public async Task<User?> GetByIdAsync(Guid id)
+    {
+        return await db.Users.FirstOrDefaultAsync(u => u.Id == id);
+    }
+
+    public async Task UpdateAsync(User user)
+    {
+        db.Users.Update(user);
+        await db.SaveChangesAsync();
+    }
 }
