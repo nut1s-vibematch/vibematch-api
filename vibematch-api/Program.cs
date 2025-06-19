@@ -51,6 +51,11 @@ if (builder.Environment.IsDevelopment())
 }
 else
 {
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(80);
+    });
+    
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("AllowSpecificOrigins", policy =>
