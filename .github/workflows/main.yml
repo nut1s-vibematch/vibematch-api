@@ -1,0 +1,89 @@
+﻿name: VibeMatch API CI/CD
+
+on:
+  push:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: '9.0.203'
+  DOCKER_IMAGE: ${{ secrets.DOCKER_USERNAME }}/vibematch-api
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: Production
+    
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🧰 Setup .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: 📦 Restore dependencies
+        run: dotnet restore
+
+      - name: 🛠 Build project
+        run: dotnet build --configuration Release --no-restore
+
+      - name: 📦 Publish project
+        run: dotnet publish -c Release -o publish
+
+      - name: 📁 Publish artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-artifacts
+          path: publish/
+
+      - name: 🔐 Set up Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: 🐳 Build and Push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./vibematch-api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKER_IMAGE }}:latest
+            ${{ env.DOCKER_IMAGE }}:${{ github.run_number }}
+
+      - name: 🚀 Deploy to Server (SSH)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: deployuser
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+
+            echo "📦 Save previous container as a backup..."
+            docker tag vibematch-api vibematch-api-backup || true
+
+            echo "📥 Pull last image..."
+            docker pull ${{ env.DOCKER_IMAGE }}:latest
+
+            echo "🛑 Stopping and deleting current container..."
+            docker stop vibematch-api || true
+            docker rm vibematch-api || true
+
+            echo "🚀 Launching a new container with secrets from server environment..."
+            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env ${{ env.DOCKER_IMAGE }}:latest
+
+      - name: 🛠 Rollback
+        if: failure()
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: deployuser
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            echo "⚠️ Deployment error. Rollback to previous container..."
+            docker stop vibematch-api || true
+            docker rm vibematch-api || true
+            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env vibematch-api-backup
