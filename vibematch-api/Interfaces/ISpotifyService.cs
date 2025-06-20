@@ -1,0 +1,10 @@
+﻿using vibematch_api.Models;
+
+namespace vibematch_api.Interfaces;
+
+public interface ISpotifyService
+{
+    Task<SpotifyTokenResponse?> ExchangeCodeForTokenAsync(string code);
+    Task<SpotifyUser?> GetUserProfileAsync(string accessToken);
+    Task<SpotifyTokenResponse?> RefreshAccessTokenAsync(string refreshToken);
+}
