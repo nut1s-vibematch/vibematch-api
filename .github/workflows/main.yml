@@ -73,7 +73,7 @@ jobs:
             docker rm vibematch-api || true
 
             echo "🚀 Launching a new container with secrets from server environment..."
-            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env ${{ env.DOCKER_IMAGE }}:latest
+            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env --network vibematch_net ${{ env.DOCKER_IMAGE }}:latest
 
       - name: 🛠 Rollback
         if: failure()
@@ -86,4 +86,4 @@ jobs:
             echo "⚠️ Deployment error. Rollback to previous container..."
             docker stop vibematch-api || true
             docker rm vibematch-api || true
-            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env vibematch-api-backup
+            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env --network vibematch_net vibematch-api-backup
