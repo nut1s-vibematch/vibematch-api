@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using vibematch_api.Enums;
 
 namespace vibematch_api.Models;
 
@@ -17,6 +18,23 @@ public class User
     [EmailAddress]
     [StringLength(255)]
     public string? Email { get; set; }
+    
+    [Range(16, 120)]
+    public int? Age { get; set; }
+    
+    [StringLength(32)]
+    public Gender? Gender { get; set; }
+    
+    [StringLength(64)]
+    public Status? Status { get; set; }
+    
+    [StringLength(64)]
+    public MatchIntent? MatchIntent { get; set; }
+    
+    [StringLength(128)]
+    public string? City { get; set; }
+    
+    public List<UserBioFact> Bio { get; set; } = [];
     
     public List<UserImage> Images { get; set; } = [];
     

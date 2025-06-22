@@ -28,6 +28,13 @@ namespace vibematch_api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("Age")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -45,10 +52,22 @@ namespace vibematch_api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Gender")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("MatchIntent")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("SpotifyId")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
@@ -61,6 +80,29 @@ namespace vibematch_api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("vibematch_api.Models.UserBioFact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Fact")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserBioFact");
                 });
 
             modelBuilder.Entity("vibematch_api.Models.UserImage", b =>
@@ -91,6 +133,17 @@ namespace vibematch_api.Migrations
                     b.ToTable("UserImage");
                 });
 
+            modelBuilder.Entity("vibematch_api.Models.UserBioFact", b =>
+                {
+                    b.HasOne("vibematch_api.Models.User", "User")
+                        .WithMany("Bio")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("vibematch_api.Models.UserImage", b =>
                 {
                     b.HasOne("vibematch_api.Models.User", "User")
@@ -104,6 +157,8 @@ namespace vibematch_api.Migrations
 
             modelBuilder.Entity("vibematch_api.Models.User", b =>
                 {
+                    b.Navigation("Bio");
+
                     b.Navigation("Images");
                 });
 #pragma warning restore 612, 618

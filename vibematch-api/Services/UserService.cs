@@ -11,6 +11,7 @@ public class UserService(ApplicationDbContext db) : IUserService
     {
         var user = await db.Users
             .Include(u => u.Images)
+            .Include(u => u.Bio)
             .FirstOrDefaultAsync(u => u.SpotifyId == spotifyUser.Id);
 
         var newImages = spotifyUser.Images?.Select(img => new UserImage
@@ -25,8 +26,8 @@ public class UserService(ApplicationDbContext db) : IUserService
             user = new User
             {
                 SpotifyId = spotifyUser.Id,
-                Email = spotifyUser.Email,
                 DisplayName = spotifyUser.DisplayName,
+                Email = spotifyUser.Email,
                 Images = newImages,
                 EncryptedRefreshToken = encryptedRefreshToken
             };

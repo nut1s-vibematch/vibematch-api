@@ -29,6 +29,18 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             entity.Property(u => u.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.Property(u => u.Gender)
+                .HasConversion<string>()
+                .HasMaxLength(32);
+
+            entity.Property(u => u.Status)
+                .HasConversion<string>()
+                .HasMaxLength(64);
+
+            entity.Property(u => u.MatchIntent)
+                .HasConversion<string>()
+                .HasMaxLength(64);
         });
         
         modelBuilder.Entity<UserImage>(entity =>
@@ -40,6 +52,20 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             
             entity.HasOne(ui => ui.User)
                 .WithMany(u => u.Images)
+                .HasForeignKey("UserId")
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        modelBuilder.Entity<UserBioFact>(entity =>
+        {
+            entity.HasKey(bf => bf.Id);
+
+            entity.Property(bf => bf.Fact)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            entity.HasOne(bf => bf.User)
+                .WithMany(u => u.Bio)
                 .HasForeignKey("UserId")
                 .OnDelete(DeleteBehavior.Cascade);
         });
