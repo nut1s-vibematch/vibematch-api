@@ -14,7 +14,7 @@ public class UserService(ApplicationDbContext db) : IUserService
             .Include(u => u.Bio)
             .FirstOrDefaultAsync(u => u.SpotifyId == spotifyUser.Id);
 
-        var newImages = spotifyUser.Images?.Select(img => new UserImage
+        var spotifyImages = spotifyUser.Images?.Select(img => new UserImage
         {
             Url = img.Url,
             Height = img.Height,
@@ -28,7 +28,7 @@ public class UserService(ApplicationDbContext db) : IUserService
                 SpotifyId = spotifyUser.Id,
                 DisplayName = spotifyUser.DisplayName,
                 Email = spotifyUser.Email,
-                Images = newImages,
+                Images = spotifyImages,
                 EncryptedRefreshToken = encryptedRefreshToken
             };
             db.Users.Add(user);
@@ -38,12 +38,6 @@ public class UserService(ApplicationDbContext db) : IUserService
             user.EncryptedRefreshToken = encryptedRefreshToken;
             user.DisplayName = spotifyUser.DisplayName;
             user.Email = spotifyUser.Email;
-
-            if (newImages.Count > 0)
-            {
-                user.Images.Clear();
-                user.Images.AddRange(newImages);
-            }
         }
 
         await db.SaveChangesAsync();
