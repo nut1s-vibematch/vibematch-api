@@ -11,6 +11,6 @@ public class UserProfileDto
     public Status? Status { get; set; }
     public MatchIntent? MatchIntent { get; set; }
     public string? City { get; set; }
-    public List<string> Bio { get; set; } = [];
+    public List<UserBioFactDto> Bio { get; set; } = [];
     public List<UserImageDto> Images { get; set; } = [];
 }

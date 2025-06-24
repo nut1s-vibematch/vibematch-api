@@ -9,6 +9,7 @@ public class UserMappingProfile : Profile
     public UserMappingProfile()
     {
         CreateMap<UserImage, UserImageDto>();
+        CreateMap<UserBioFact, UserBioFactDto>();
         CreateMap<User, UserDto>();
         CreateMap<User, UserProfileDto>();
     }

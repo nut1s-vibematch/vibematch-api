@@ -6,6 +6,8 @@ namespace vibematch_api.Database;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users { get; set; } = null!;
+    public DbSet<UserImage> UserImage { get; set; } = null!;
+    public DbSet<UserBioFact> UserBioFact { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using vibematch_api.DTOs;
 using vibematch_api.Interfaces;
-using vibematch_api.Models;
+using vibematch_api.Utils;
 
 namespace vibematch_api.Controllers;
 
@@ -32,6 +32,42 @@ public class ProfileController(IUserService userService, IMapper mapper) : Contr
 
             var profile = mapper.Map<UserProfileDto>(user);
             return Ok(profile);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, "Internal Server Error");
+        }
+    }
+    
+    [HttpPut]
+    [Authorize]
+    [ProducesResponseType(typeof(void),200)]
+    [ProducesResponseType(typeof(ValidationErrorResponse),400)]
+    [ProducesResponseType(typeof(void),401)]
+    [ProducesResponseType(typeof(void),404)]
+    [ProducesResponseType(typeof(Response),500)]
+    public async Task<IActionResult> UpdateProfile([FromForm] UpdateUserProfileDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdStr))
+                return Unauthorized();
+
+            var userId = Guid.Parse(userIdStr);
+            var updatedUser = await userService.UpdateProfileAsync(userId, dto);
+
+            if (updatedUser == false)
+                return NotFound();
+
+            return Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
         }
         catch (Exception)
         {
