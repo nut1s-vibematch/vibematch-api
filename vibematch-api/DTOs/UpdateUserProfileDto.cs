@@ -8,9 +8,6 @@ public class UpdateUserProfileDto
     [StringLength(100, MinimumLength = 2)]
     public string? DisplayName { get; set; }
 
-    [StringLength(128)]
-    public string? City { get; set; }
-
     [Range(16, 120)]
     public int? Age { get; set; }
 

@@ -79,6 +79,7 @@ else
 builder.Services.Configure<SpotifySettings>(builder.Configuration.GetSection("Spotify"));
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.Configure<YandexStorageOptions>(builder.Configuration.GetSection("YandexStorage"));
+builder.Services.Configure<YandexOptions>(builder.Configuration.GetSection("YandexGeocoder"));
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>

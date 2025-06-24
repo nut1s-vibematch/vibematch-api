@@ -21,7 +21,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .IsUnique();
 
             entity.Property(u => u.SpotifyId)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(128);
 
             entity.Property(u => u.EncryptedRefreshToken)
                 .IsRequired();
@@ -31,6 +32,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             entity.Property(u => u.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.Property(u => u.DisplayName)
+                .HasMaxLength(100);
+
+            entity.Property(u => u.Email)
+                .HasMaxLength(255);
+
+            entity.Property(u => u.Age);
 
             entity.Property(u => u.Gender)
                 .HasConversion<string>()
@@ -43,6 +52,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.Property(u => u.MatchIntent)
                 .HasConversion<string>()
                 .HasMaxLength(64);
+
+            entity.Property(u => u.City)
+                .HasMaxLength(128);
+
+            entity.Property(u => u.Latitude);
+
+            entity.Property(u => u.Longitude);
         });
         
         modelBuilder.Entity<UserImage>(entity =>

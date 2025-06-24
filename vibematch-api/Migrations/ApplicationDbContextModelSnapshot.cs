@@ -56,6 +56,12 @@ namespace vibematch_api.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<float>("Latitude")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Longitude")
+                        .HasColumnType("real");
+
                     b.Property<string>("MatchIntent")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");

@@ -1,13 +1,22 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using vibematch_api.Database;
 using vibematch_api.DTOs;
 using vibematch_api.Interfaces;
 using vibematch_api.Models;
+using vibematch_api.Utils;
 
 namespace vibematch_api.Services;
 
-public class UserService(ApplicationDbContext db, IStorageService storage) : IUserService
+public class UserService(
+    ApplicationDbContext db,
+    IStorageService storage,
+    IHttpClientFactory httpClientFactory,
+    IOptions<YandexOptions> options) : IUserService
 {
+    private readonly YandexOptions _options = options.Value;
+    
     public async Task<User> CreateOrUpdateSpotifyUserAsync(SpotifyUser spotifyUser, string encryptedRefreshToken)
     {
         var user = await db.Users
@@ -65,8 +74,6 @@ public class UserService(ApplicationDbContext db, IStorageService storage) : IUs
         
         if (!string.IsNullOrWhiteSpace(dto.DisplayName))
             user.DisplayName = dto.DisplayName;
-        if (!string.IsNullOrWhiteSpace(dto.City))
-            user.City = dto.City;
         if (dto.Age is not null)
             user.Age = dto.Age;
         if (dto.Gender is not null)
@@ -139,6 +146,56 @@ public class UserService(ApplicationDbContext db, IStorageService storage) : IUs
 
         await db.SaveChangesAsync();
         
+        return true;
+    }
+    
+    public async Task<bool> UpdateLocationAsync(Guid userId, float latitude, float longitude)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null) return false;
+
+        user.Latitude = latitude;
+        user.Longitude = longitude;
+        
+        try
+        {
+            var httpClient = httpClientFactory.CreateClient();
+            var requestUrl = $"https://geocode-maps.yandex.ru/1.x/?format=json&apikey={_options.GeocoderApiKey}&geocode={longitude},{latitude}&lang=en_US&kind=locality&results=1";
+
+            var response = await httpClient.GetAsync(requestUrl);
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync();
+
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            var locality = root
+                .GetProperty("response")
+                .GetProperty("GeoObjectCollection")
+                .GetProperty("featureMember")
+                .EnumerateArray()
+                .FirstOrDefault()
+                .GetProperty("GeoObject")
+                .GetProperty("metaDataProperty")
+                .GetProperty("GeocoderMetaData")
+                .GetProperty("Address")
+                .GetProperty("Components")
+                .EnumerateArray()
+                .FirstOrDefault(c =>
+                    c.GetProperty("kind").GetString() == "locality")
+                .GetProperty("name")
+                .GetString();
+
+            if (!string.IsNullOrWhiteSpace(locality))
+                user.City = locality;
+        }
+        catch
+        {
+            // Глушим ошибки геокодирования
+        }
+
+        await db.SaveChangesAsync();
         return true;
     }
 }

@@ -74,4 +74,27 @@ public class ProfileController(IUserService userService, IMapper mapper) : Contr
             return StatusCode(500, "Internal Server Error");
         }
     }
+    
+    [HttpPost("location")]
+    [Authorize]
+    [ProducesResponseType(typeof(void),200)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), 400)]
+    [ProducesResponseType(typeof(void),401)]
+    [ProducesResponseType(typeof(void),404)]
+    [ProducesResponseType(typeof(Response), 500)]
+    public async Task<IActionResult> UpdateLocation([FromBody] UpdateLocationDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var updated = await userService.UpdateLocationAsync(Guid.Parse(userId), dto.Latitude, dto.Longitude);
+        if (!updated)
+            return NotFound();
+
+        return Ok();
+    }
 }

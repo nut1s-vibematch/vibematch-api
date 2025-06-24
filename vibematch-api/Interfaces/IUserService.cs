@@ -8,4 +8,5 @@ public interface IUserService
     Task<User> CreateOrUpdateSpotifyUserAsync(SpotifyUser spotifyUser, string encryptedRefreshToken);
     Task<User?> GetByIdAsync(Guid id);
     Task<bool> UpdateProfileAsync(Guid userId, UpdateUserProfileDto dto);
+    Task<bool> UpdateLocationAsync(Guid userId, float latitude, float longitude);
 }
