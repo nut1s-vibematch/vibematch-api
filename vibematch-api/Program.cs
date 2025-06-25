@@ -123,6 +123,7 @@ builder.Services.AddScoped<ICryptoService, CryptoService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IStorageService, YandexStorageService>();
+builder.Services.AddScoped<IMusicProfileService, MusicProfileService>();
 
 var app = builder.Build();
 

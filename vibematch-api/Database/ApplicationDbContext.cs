@@ -6,8 +6,13 @@ namespace vibematch_api.Database;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users { get; set; } = null!;
-    public DbSet<UserImage> UserImage { get; set; } = null!;
-    public DbSet<UserBioFact> UserBioFact { get; set; } = null!;
+    public DbSet<UserImage> UserImages { get; set; } = null!;
+    public DbSet<UserBioFact> UserBioFacts { get; set; } = null!;
+    public DbSet<MusicProfile> MusicProfiles { get; set; } = null!;
+    public DbSet<MusicGenre> MusicGenres { get; set; } = null!;
+    public DbSet<TopArtist> TopArtists { get; set; } = null!;
+    public DbSet<TopTrack> TopTracks { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,15 +92,76 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .HasForeignKey("UserId")
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<MusicProfile>(entity =>
+        {
+            entity.HasKey(mp => mp.Id);
+
+            entity.Property(mp => mp.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(mp => mp.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(mp => mp.User)
+                .WithOne(u => u.MusicProfile)
+                .HasForeignKey<MusicProfile>(mp => mp.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MusicGenre>(entity =>
+        {
+            entity.HasKey(g => g.Id);
+
+            entity.Property(g => g.Name).IsRequired();
+
+            entity.HasOne(g => g.Profile)
+                .WithMany(p => p.Genres)
+                .HasForeignKey("MusicProfileId")
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TopArtist>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+
+            entity.Property(a => a.Name).IsRequired();
+            entity.Property(a => a.ImageUrl).IsRequired();
+
+            entity.HasOne(a => a.Profile)
+                .WithMany(p => p.TopArtists)
+                .HasForeignKey("MusicProfileId")
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TopTrack>(entity =>
+        {
+            entity.HasKey(t => t.Id);
+
+            entity.Property(t => t.Title).IsRequired();
+            entity.Property(t => t.ArtistName).IsRequired();
+            entity.Property(t => t.AlbumImageUrl).IsRequired();
+
+            entity.HasOne(t => t.Profile)
+                .WithMany(p => p.TopTracks)
+                .HasForeignKey("MusicProfileId")
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
     
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var entries = ChangeTracker
+        var userEntries = ChangeTracker
             .Entries<User>()
             .Where(e => e.State == EntityState.Modified);
 
-        foreach (var entry in entries)
+        foreach (var entry in userEntries)
+        {
+            entry.Entity.UpdatedAt = DateTime.UtcNow;
+        }
+
+        var musicProfileEntries = ChangeTracker
+            .Entries<MusicProfile>()
+            .Where(e => e.State == EntityState.Modified);
+
+        foreach (var entry in musicProfileEntries)
         {
             entry.Entity.UpdatedAt = DateTime.UtcNow;
         }

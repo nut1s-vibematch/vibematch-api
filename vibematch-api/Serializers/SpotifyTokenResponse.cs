@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace vibematch_api.Models;
+namespace vibematch_api.Serializers;
 
 public class SpotifyTokenResponse
 {

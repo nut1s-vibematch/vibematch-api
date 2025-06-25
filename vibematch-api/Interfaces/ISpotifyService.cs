@@ -1,4 +1,4 @@
-﻿using vibematch_api.Models;
+﻿using vibematch_api.Serializers;
 
 namespace vibematch_api.Interfaces;
 
