@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using vibematch_api.DTOs;
 using vibematch_api.Interfaces;
-using vibematch_api.Models;
 using vibematch_api.Utils;
 
 namespace vibematch_api.Controllers;
@@ -14,7 +13,8 @@ namespace vibematch_api.Controllers;
 [ApiController]
 [Route("api/auth")]
 public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyService spotifyService,
-    ICryptoService cryptoService, IUserService userService, IJwtService jwtService, IMapper mapper) : ControllerBase
+    ICryptoService cryptoService, IUserService userService, IJwtService jwtService, 
+    IMapper mapper, ICacheService cacheService) : ControllerBase
 {
     private readonly SpotifySettings _spotifySettings = spotifySettings.Value;
     
@@ -86,6 +86,8 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
             var encryptedRefresh = cryptoService.Encrypt(tokenResponse.RefreshToken!);
 
             var user = await userService.CreateOrUpdateSpotifyUserAsync(spotifyUser, encryptedRefresh);
+            
+            await cacheService.SetAccessTokenAsync(user.Id, tokenResponse.AccessToken, TimeSpan.FromHours(1));
 
             var jwt = jwtService.GenerateJwt(user);
 
@@ -135,6 +137,8 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
                 user.EncryptedRefreshToken = cryptoService.Encrypt(tokenResponse.RefreshToken);
                 await userService.CreateOrUpdateSpotifyUserAsync(spotifyUser, user.EncryptedRefreshToken);
             }
+            
+            await cacheService.SetAccessTokenAsync(user.Id, tokenResponse.AccessToken, TimeSpan.FromHours(1));
 
             var newJwt = jwtService.GenerateJwt(user);
 
