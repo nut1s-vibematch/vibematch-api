@@ -6,10 +6,10 @@ public class MusicProfileDto
 {
     [Required]
     public required List<string> Genres { get; set; } = [];
-    
+
     [Required]
     public required List<ArtistDto> TopArtists { get; set; } = [];
-    
+
     [Required]
     public required List<TrackDto> TopTracks { get; set; } = [];
 }

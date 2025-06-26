@@ -22,13 +22,70 @@ namespace vibematch_api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("vibematch_api.Models.MusicGenre", b =>
+            modelBuilder.Entity("MusicProfileArtist", b =>
+                {
+                    b.Property<Guid>("MusicProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtistId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MusicProfileId", "ArtistId");
+
+                    b.HasIndex("ArtistId");
+
+                    b.ToTable("MusicProfileArtist");
+                });
+
+            modelBuilder.Entity("MusicProfileGenre", b =>
+                {
+                    b.Property<Guid>("MusicProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GenreId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MusicProfileId", "GenreId");
+
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("MusicProfileGenre");
+                });
+
+            modelBuilder.Entity("MusicProfileTrack", b =>
+                {
+                    b.Property<Guid>("MusicProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TrackId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MusicProfileId", "TrackId");
+
+                    b.HasIndex("TrackId");
+
+                    b.ToTable("MusicProfileTrack");
+                });
+
+            modelBuilder.Entity("TrackArtist", b =>
+                {
+                    b.Property<Guid>("TrackId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArtistId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TrackId", "ArtistId");
+
+                    b.HasIndex("ArtistId");
+
+                    b.ToTable("TrackArtist");
+                });
+
+            modelBuilder.Entity("vibematch_api.Models.Artist", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("MusicProfileId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Name")
@@ -37,9 +94,55 @@ namespace vibematch_api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MusicProfileId");
+                    b.ToTable("Artists");
+                });
 
-                    b.ToTable("MusicGenres");
+            modelBuilder.Entity("vibematch_api.Models.Genre", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Genres");
+                });
+
+            modelBuilder.Entity("vibematch_api.Models.Image", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TopArtistId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TopTrackId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopArtistId");
+
+                    b.HasIndex("TopTrackId");
+
+                    b.ToTable("Image");
                 });
 
             modelBuilder.Entity("vibematch_api.Models.MusicProfile", b =>
@@ -69,45 +172,10 @@ namespace vibematch_api.Migrations
                     b.ToTable("MusicProfiles");
                 });
 
-            modelBuilder.Entity("vibematch_api.Models.TopArtist", b =>
+            modelBuilder.Entity("vibematch_api.Models.Track", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ImageUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("MusicProfileId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MusicProfileId");
-
-                    b.ToTable("TopArtists");
-                });
-
-            modelBuilder.Entity("vibematch_api.Models.TopTrack", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("AlbumImageUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("ArtistName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("MusicProfileId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Title")
@@ -116,9 +184,7 @@ namespace vibematch_api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MusicProfileId");
-
-                    b.ToTable("TopTracks");
+                    b.ToTable("Tracks");
                 });
 
             modelBuilder.Entity("vibematch_api.Models.User", b =>
@@ -238,15 +304,81 @@ namespace vibematch_api.Migrations
                     b.ToTable("UserImages");
                 });
 
-            modelBuilder.Entity("vibematch_api.Models.MusicGenre", b =>
+            modelBuilder.Entity("MusicProfileArtist", b =>
                 {
-                    b.HasOne("vibematch_api.Models.MusicProfile", "Profile")
-                        .WithMany("Genres")
+                    b.HasOne("vibematch_api.Models.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("vibematch_api.Models.MusicProfile", null)
+                        .WithMany()
+                        .HasForeignKey("MusicProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicProfileGenre", b =>
+                {
+                    b.HasOne("vibematch_api.Models.Genre", null)
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("vibematch_api.Models.MusicProfile", null)
+                        .WithMany()
+                        .HasForeignKey("MusicProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MusicProfileTrack", b =>
+                {
+                    b.HasOne("vibematch_api.Models.MusicProfile", null)
+                        .WithMany()
                         .HasForeignKey("MusicProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Profile");
+                    b.HasOne("vibematch_api.Models.Track", null)
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TrackArtist", b =>
+                {
+                    b.HasOne("vibematch_api.Models.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("vibematch_api.Models.Track", null)
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("vibematch_api.Models.Image", b =>
+                {
+                    b.HasOne("vibematch_api.Models.Artist", "Artist")
+                        .WithMany("Images")
+                        .HasForeignKey("TopArtistId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("vibematch_api.Models.Track", "Track")
+                        .WithMany("AlbumImages")
+                        .HasForeignKey("TopTrackId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Artist");
+
+                    b.Navigation("Track");
                 });
 
             modelBuilder.Entity("vibematch_api.Models.MusicProfile", b =>
@@ -258,28 +390,6 @@ namespace vibematch_api.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("vibematch_api.Models.TopArtist", b =>
-                {
-                    b.HasOne("vibematch_api.Models.MusicProfile", "Profile")
-                        .WithMany("TopArtists")
-                        .HasForeignKey("MusicProfileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Profile");
-                });
-
-            modelBuilder.Entity("vibematch_api.Models.TopTrack", b =>
-                {
-                    b.HasOne("vibematch_api.Models.MusicProfile", "Profile")
-                        .WithMany("TopTracks")
-                        .HasForeignKey("MusicProfileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("vibematch_api.Models.UserBioFact", b =>
@@ -304,13 +414,14 @@ namespace vibematch_api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("vibematch_api.Models.MusicProfile", b =>
+            modelBuilder.Entity("vibematch_api.Models.Artist", b =>
                 {
-                    b.Navigation("Genres");
+                    b.Navigation("Images");
+                });
 
-                    b.Navigation("TopArtists");
-
-                    b.Navigation("TopTracks");
+            modelBuilder.Entity("vibematch_api.Models.Track", b =>
+                {
+                    b.Navigation("AlbumImages");
                 });
 
             modelBuilder.Entity("vibematch_api.Models.User", b =>

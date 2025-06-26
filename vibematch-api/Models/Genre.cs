@@ -2,7 +2,7 @@
 
 namespace vibematch_api.Models;
 
-public class MusicGenre
+public class Genre
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -10,6 +10,5 @@ public class MusicGenre
     [Required]
     public required string Name { get; set; } = null!;
     
-    [Required]
-    public required MusicProfile? Profile { get; set; }
+    public List<MusicProfile> Profiles { get; set; } = [];
 }

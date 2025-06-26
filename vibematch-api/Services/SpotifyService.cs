@@ -10,6 +10,7 @@ namespace vibematch_api.Services;
 public class SpotifyService(IHttpClientFactory httpClientFactory, IOptions<SpotifySettings> settings) : ISpotifyService
 {
     private readonly SpotifySettings _settings = settings.Value;
+    private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
 
     public async Task<SpotifyTokenResponse?> ExchangeCodeForTokenAsync(string code)
     {
@@ -72,5 +73,35 @@ public class SpotifyService(IHttpClientFactory httpClientFactory, IOptions<Spoti
         var json = await response.Content.ReadAsStringAsync();
         Console.WriteLine(json);
         return JsonSerializer.Deserialize<SpotifyTokenResponse>(json);
+    }
+    
+    public async Task<List<SpotifyArtistItem>?> GetTopArtistsAsync(string accessToken)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var response = await client.GetAsync("https://api.spotify.com/v1/me/top/artists?limit=20");
+        if (!response.IsSuccessStatusCode)
+            throw new Exception("Failed to fetch top artists");
+
+        var contentStream = await response.Content.ReadAsStreamAsync();
+        var wrapper = await JsonSerializer.DeserializeAsync<SpotifyItemsWrapper<SpotifyArtistItem>>(contentStream, _jsonOptions);
+
+        return wrapper?.Items ?? [];
+    }
+    
+    public async Task<List<SpotifyTrackItem>?> GetTopTracksAsync(string accessToken)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var response = await client.GetAsync("https://api.spotify.com/v1/me/top/tracks?limit=20");
+        if (!response.IsSuccessStatusCode)
+            throw new Exception("Failed to fetch top tracks");
+
+        var contentStream = await response.Content.ReadAsStreamAsync();
+        var wrapper = await JsonSerializer.DeserializeAsync<SpotifyItemsWrapper<SpotifyTrackItem>>(contentStream, _jsonOptions);
+
+        return wrapper?.Items ?? [];
     }
 }

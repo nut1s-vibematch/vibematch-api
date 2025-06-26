@@ -2,7 +2,7 @@
 
 namespace vibematch_api.Models;
 
-public class TopArtist
+public class Artist
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -10,9 +10,5 @@ public class TopArtist
     [Required]
     public required string Name { get; set; } = null!;
 
-    [Required] 
-    public required string ImageUrl { get; set; } = null!;
-    
-    [Required]
-    public required MusicProfile? Profile { get; set; }
+    public List<Image> Images { get; set; } = [];
 }

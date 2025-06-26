@@ -8,9 +8,18 @@ public class MusicMappingProfile : Profile
 {
     public MusicMappingProfile()
     {
-        CreateMap<MusicProfile, MusicProfileDto>();
-        
-        CreateMap<TopArtist, ArtistDto>();
-        CreateMap<TopTrack, TrackDto>();
+        CreateMap<Image, ImageDto>();
+
+        CreateMap<Artist, ArtistDto>();
+
+        CreateMap<Track, TrackDto>()
+            .ForMember(dest => dest.ArtistNames, opt => opt.MapFrom(
+                src => src.Artists.Select(a => a.Name).ToList()
+            ));
+
+        CreateMap<MusicProfile, MusicProfileDto>()
+            .ForMember(dest => dest.Genres, opt => opt.MapFrom(
+                src => src.Genres.Select(g => g.Name).ToList()
+            ));
     }
 }
