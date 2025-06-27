@@ -44,6 +44,8 @@ public class User
     
     public List<UserImage> Images { get; set; } = [];
     
+    public MusicProfile? MusicProfile { get; set; }
+    
     [Required]
     public required string EncryptedRefreshToken { get; set; } = null!;
     
