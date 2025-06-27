@@ -41,7 +41,7 @@ public class MusicProfileService(ApplicationDbContext db,
                 .Distinct()
                 .Take(10)
                 .ToList();
-            
+
             var existingProfile = await db.MusicProfiles
                 .AsSplitQuery()
                 .Include(p => p.Genres)
@@ -68,14 +68,18 @@ public class MusicProfileService(ApplicationDbContext db,
             {
                 existingProfile.Genres.Clear();
                 existingProfile.TopArtists.Clear();
-                
                 existingProfile.TopTracks.Clear();
             }
             
             var existingArtists = await db.Artists
                 .Include(a => a.Images)
                 .ToListAsync();
-            
+
+            var existingTracks = await db.Tracks
+                .Include(t => t.Artists)
+                .Include(t => t.AlbumImages)
+                .ToListAsync();
+
             var allGenres = await db.Genres.ToListAsync();
             var profileGenres = new List<Genre>();
 
@@ -96,8 +100,9 @@ public class MusicProfileService(ApplicationDbContext db,
             }
 
             existingProfile.Genres = profileGenres;
-            
+
             existingProfile.TopArtists = topArtists.Select(a => GetOrCreateArtist(
+                a.SpotifyId,
                 a.Name,
                 a.Images.Select(img => new Image
                 {
@@ -106,28 +111,53 @@ public class MusicProfileService(ApplicationDbContext db,
                     Width = img.Width
                 }).ToList()
             )).ToList();
-            
-            var profileTracks = topTracks.Select(t =>
-            {
-                var artists = t.Artists.Select(artist =>
-                    GetOrCreateArtist(artist.Name, [])
-                ).ToList();
 
-                var track = new Track
+            var profileTracks = new List<Track>();
+
+            foreach (var t in topTracks)
+            {
+                var existingTrack = existingTracks.FirstOrDefault(et => et.SpotifyId == t.SpotifyId);
+                if (existingTrack != null)
                 {
-                    Id = Guid.NewGuid(),
-                    Title = t.Name,
-                    Artists = artists,
-                    AlbumImages = t.Album.Images.Select(img => new Image
+                    existingTrack.Title = t.Name;
+                    existingTrack.AlbumImages.Clear();
+                    foreach (var img in t.Album.Images.Select(img => new Image
                     {
                         Url = img.Url,
                         Height = img.Height,
                         Width = img.Width
-                    }).ToList(),
-                    Profiles = { existingProfile }
-                };
-                return track;
-            }).ToList();
+                    }))
+                    {
+                        existingTrack.AlbumImages.Add(img);
+                    }
+                    existingTrack.Artists = t.Artists.Select(artist =>
+                        GetOrCreateArtist(artist.SpotifyId, artist.Name, [])
+                    ).ToList();
+
+                    profileTracks.Add(existingTrack);
+                }
+                else
+                {
+                    var newTrack = new Track
+                    {
+                        Id = Guid.NewGuid(),
+                        SpotifyId = t.SpotifyId,
+                        Title = t.Name,
+                        Artists = t.Artists.Select(artist =>
+                            GetOrCreateArtist(artist.SpotifyId, artist.Name, [])
+                        ).ToList(),
+                        AlbumImages = t.Album.Images.Select(img => new Image
+                        {
+                            Url = img.Url,
+                            Height = img.Height,
+                            Width = img.Width
+                        }).ToList()
+                    };
+                    db.Tracks.Add(newTrack);
+                    existingTracks.Add(newTrack);
+                    profileTracks.Add(newTrack);
+                }
+            }
 
             existingProfile.TopTracks = profileTracks;
 
@@ -135,20 +165,33 @@ public class MusicProfileService(ApplicationDbContext db,
 
             return RefreshResult.Success;
             
-            Artist GetOrCreateArtist(string name, List<Image> images)
+            Artist GetOrCreateArtist(string spotifyId, string name, List<Image> images)
             {
-                var artist = existingArtists.FirstOrDefault(a => a.Name == name);
+                var artist = existingArtists.FirstOrDefault(a => a.SpotifyId == spotifyId);
                 if (artist != null)
+                {
+                    artist.Name = name;
+
+                    if (images.Count > 0)
+                    {
+                        artist.Images.Clear();
+                        foreach (var img in images)
+                        {
+                            artist.Images.Add(img);
+                        }
+                    }
                     return artist;
+                }
 
                 artist = new Artist
                 {
+                    SpotifyId = spotifyId,
                     Name = name,
                     Images = images
                 };
 
-                existingArtists.Add(artist);
                 db.Artists.Add(artist);
+                existingArtists.Add(artist);
                 return artist;
             }
         }

@@ -5,6 +5,8 @@ namespace vibematch_api.Serializers;
 
 public class SpotifyArtistItem
 {
+    [JsonPropertyName("id")]
+    public required string SpotifyId { get; set; }
     [Required]
     [JsonPropertyName("name")]
     public required string Name { get; set; }

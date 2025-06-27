@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace vibematch_api.Utils;
+namespace vibematch_api.Wrappers;
 
 public class SpotifyItemsWrapper<T>
 {

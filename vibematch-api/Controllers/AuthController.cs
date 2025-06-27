@@ -39,7 +39,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
             query["client_id"] = _spotifySettings.ClientId;
             query["response_type"] = "code";
             query["redirect_uri"] = _spotifySettings.RedirectUri;
-            query["scope"] = "user-top-read user-read-email user-read-private";
+            query["scope"] = "user-top-read user-read-email user-read-private user-library-read";
             query["state"] = state;
 
             var url = $"https://accounts.spotify.com/authorize?{query}";

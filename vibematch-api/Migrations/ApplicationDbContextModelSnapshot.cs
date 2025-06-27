@@ -92,6 +92,11 @@ namespace vibematch_api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("SpotifyId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Artists");
@@ -177,6 +182,11 @@ namespace vibematch_api.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SpotifyId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<string>("Title")
                         .IsRequired()

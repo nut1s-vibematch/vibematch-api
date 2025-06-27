@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using vibematch_api.Interfaces;
 using vibematch_api.Serializers;
 using vibematch_api.Utils;
+using vibematch_api.Wrappers;
 
 namespace vibematch_api.Services;
 
@@ -103,5 +104,85 @@ public class SpotifyService(IHttpClientFactory httpClientFactory, IOptions<Spoti
         var wrapper = await JsonSerializer.DeserializeAsync<SpotifyItemsWrapper<SpotifyTrackItem>>(contentStream, _jsonOptions);
 
         return wrapper?.Items ?? [];
+    }
+    
+    public async Task<SpotifyTrackItem?> GetTrackAsync(string accessToken, string trackId)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var response = await client.GetAsync($"https://api.spotify.com/v1/tracks/{trackId}");
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        var stream = await response.Content.ReadAsStreamAsync();
+        return await JsonSerializer.DeserializeAsync<SpotifyTrackItem>(stream, _jsonOptions);
+    }
+    
+    // не работает из-за политики Spotify
+    public async Task<List<SpotifyArtistItem>> GetRelatedArtistsAsync(string accessToken, string artistId)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var response = await client.GetAsync($"https://api.spotify.com/v1/artists/{artistId}/related-artists");
+        if (!response.IsSuccessStatusCode)
+            return [];
+
+        var stream = await response.Content.ReadAsStreamAsync();
+        var wrapper = await JsonSerializer.DeserializeAsync<SpotifyItemsWrapper<SpotifyArtistItem>>(stream, _jsonOptions);
+
+        return wrapper?.Items ?? [];
+    }
+    
+    public async Task<List<SpotifyTrackItem>> GetArtistTopTracksAsync(string accessToken, string artistId)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        
+        var response = await client.GetAsync($"https://api.spotify.com/v1/artists/{artistId}/top-tracks?market=ES");
+        if (!response.IsSuccessStatusCode)
+            return [];
+
+        var stream = await response.Content.ReadAsStreamAsync();
+        var wrapper = await JsonSerializer.DeserializeAsync<SpotifyTracksWrapper<SpotifyTrackItem>>(stream, _jsonOptions);
+
+        return wrapper?.Tracks ?? [];
+    }
+    
+    public async Task<List<SpotifyTrackItem>> SearchTracksByGenreAsync(string accessToken, string genre, int limit)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var encodedGenre = Uri.EscapeDataString(genre);
+        var url = $"https://api.spotify.com/v1/search?q=genre:%22{encodedGenre}%22&type=track&limit={limit}";
+
+        var response = await client.GetAsync(url);
+        if (!response.IsSuccessStatusCode)
+            return [];
+
+        var stream = await response.Content.ReadAsStreamAsync();
+        var wrapper = await JsonSerializer.DeserializeAsync<SpotifySearchWrapper>(stream, _jsonOptions);
+
+        return wrapper?.Tracks.Items ?? [];
+    }
+    
+    public async Task<bool[]> CheckTracksSavedAsync(string accessToken, List<string> trackIds)
+    {
+        var client = httpClientFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+        var idsParam = string.Join(",", trackIds);
+        var url = $"https://api.spotify.com/v1/me/tracks/contains?ids={idsParam}";
+
+        var response = await client.GetAsync(url);
+        if (!response.IsSuccessStatusCode)
+            throw new Exception("Failed to check saved tracks");
+
+        var stream = await response.Content.ReadAsStreamAsync();
+        var result = await JsonSerializer.DeserializeAsync<bool[]>(stream, _jsonOptions);
+
+        return result ?? [];
     }
 }

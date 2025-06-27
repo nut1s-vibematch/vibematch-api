@@ -128,6 +128,7 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IStorageService, YandexStorageService>();
 builder.Services.AddScoped<IMusicProfileService, MusicProfileService>();
 builder.Services.AddScoped<ICacheService, CacheService>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 {
     var config = sp.GetRequiredService<IOptions<RedisSettings>>().Value;

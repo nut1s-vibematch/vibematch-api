@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using vibematch_api.DTOs;
 using vibematch_api.Enums;
+using vibematch_api.Exceptions;
 using vibematch_api.Interfaces;
 using vibematch_api.Utils;
 
@@ -11,7 +12,8 @@ namespace vibematch_api.Controllers;
 
 [ApiController]
 [Route("api/music")]
-public class MusicController(IMapper mapper, IMusicProfileService musicService) : ControllerBase
+public class MusicController(IMapper mapper, IMusicProfileService musicService,
+    IRecommendationService recommendationService) : ControllerBase
 {
     [HttpGet("profile")]
     [Authorize]
@@ -34,9 +36,9 @@ public class MusicController(IMapper mapper, IMusicProfileService musicService) 
             var dto = mapper.Map<MusicProfileDto>(profile);
             return Ok(dto);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, $"Internal Server Error: {ex}");
+            return StatusCode(500, "Internal Server Error");
         }
     }
     
@@ -68,6 +70,71 @@ public class MusicController(IMapper mapper, IMusicProfileService musicService) 
         catch (Exception)
         {
             return StatusCode(500, "Internal Server Error");
+        }
+    }
+    
+    [HttpGet("recommendations")]
+    [Authorize]
+    [ProducesResponseType(typeof(RecomendationDto), 200)]
+    [ProducesResponseType(typeof(void), 401)]
+    [ProducesResponseType(typeof(void), 403)]
+    [ProducesResponseType(typeof(void), 429)]
+    [ProducesResponseType(typeof(Response), 500)]
+    public async Task<IActionResult> GetRecommendations()
+    {
+        try
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(userIdStr, out var userId))
+                return Unauthorized();
+
+            var profile = await musicService.GetByUserIdAsync(userId);
+            if (profile == null)
+                return NotFound();
+
+            var seedArtists = profile.TopArtists
+                .Select(a => a.SpotifyId)
+                .Where(id => !string.IsNullOrEmpty(id))
+                .Take(5)
+                .ToList();
+
+            var seedGenres = profile.Genres
+                .Select(g => g.Name)
+                .Take(5)
+                .ToList();
+
+            if (seedArtists.Count == 0 && seedGenres.Count == 0)
+                return Ok(new List<TrackDto>());
+            
+            var recommendedTracks = await recommendationService.GetRecommendationsAsync(
+                userId,
+                seedGenres,
+                limit: 20,
+                existingProfile: profile
+            );
+
+            var dto = mapper.Map<List<TrackDto>>(recommendedTracks);
+            return Ok(new RecomendationDto
+            {
+                Total = dto.Count,
+                Tracks = dto
+            });
+        }
+        catch (SpotifyUnauthorizedException)
+        {
+            return Unauthorized();
+        }
+        catch (SpotifyRateLimitException)
+        {
+            return StatusCode(429);
+        }
+        catch (SpotifyForbiddenException)
+        {
+            return Forbid();
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, $"Internal Server Error");
         }
     }
 }

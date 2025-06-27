@@ -143,6 +143,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         {
             entity.HasKey(a => a.Id);
             entity.Property(a => a.Name).IsRequired();
+            entity.Property(a => a.SpotifyId).IsRequired().HasMaxLength(128);
 
             entity.HasMany(a => a.Images)
                 .WithOne(i => i.Artist)
