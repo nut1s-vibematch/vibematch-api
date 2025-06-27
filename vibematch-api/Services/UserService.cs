@@ -5,6 +5,7 @@ using vibematch_api.Database;
 using vibematch_api.DTOs;
 using vibematch_api.Interfaces;
 using vibematch_api.Models;
+using vibematch_api.Serializers;
 using vibematch_api.Utils;
 
 namespace vibematch_api.Services;
@@ -99,7 +100,7 @@ public class UserService(
                 .ToList();
             foreach (var fact in factsToRemove)
             {
-                db.UserBioFact.Remove(fact);
+                db.UserBioFacts.Remove(fact);
             }
             
             var factsToAdd = newFacts

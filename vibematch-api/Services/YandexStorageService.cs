@@ -6,6 +6,7 @@ using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Processing;
 using vibematch_api.Interfaces;
 using vibematch_api.Models;
+using Image = SixLabors.ImageSharp.Image;
 
 namespace vibematch_api.Services;
 

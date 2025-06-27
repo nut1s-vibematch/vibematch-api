@@ -3,8 +3,10 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 using vibematch_api.Database;
 using vibematch_api.Interfaces;
 using vibematch_api.MappingProfiles;
@@ -80,6 +82,7 @@ builder.Services.Configure<SpotifySettings>(builder.Configuration.GetSection("Sp
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.Configure<YandexStorageOptions>(builder.Configuration.GetSection("YandexStorage"));
 builder.Services.Configure<YandexOptions>(builder.Configuration.GetSection("YandexGeocoder"));
+builder.Services.Configure<RedisSettings>(builder.Configuration.GetSection("Redis"));
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
@@ -123,6 +126,22 @@ builder.Services.AddScoped<ICryptoService, CryptoService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IStorageService, YandexStorageService>();
+builder.Services.AddScoped<IMusicProfileService, MusicProfileService>();
+builder.Services.AddScoped<ICacheService, CacheService>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var config = sp.GetRequiredService<IOptions<RedisSettings>>().Value;
+
+    var options = new ConfigurationOptions
+    {
+        EndPoints = { $"{config.Host}:{config.Port}" },
+        Password = config.Password,
+        AbortOnConnectFail = false
+    };
+
+    return ConnectionMultiplexer.Connect(options);
+});
 
 var app = builder.Build();
 
