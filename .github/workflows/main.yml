@@ -73,7 +73,7 @@ jobs:
             docker rm vibematch-api || true
 
             echo "🚀 Launching a new container with secrets from server environment..."
-            docker run -d --name vibematch-api -p 8080:80 --env-file /home/deployuser/vibematch.env --network vibematch_db_vibematch_net ${{ env.DOCKER_IMAGE }}:latest
+            docker run -d --name vibematch-api -p 8080:8080 --env-file /home/deployuser/vibematch.env --network vibematch_db_vibematch_net ${{ env.DOCKER_IMAGE }}:latest
 
       - name: 🛠 Rollback
         if: failure()

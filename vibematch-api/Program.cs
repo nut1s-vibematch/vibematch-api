@@ -48,7 +48,15 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddDataProtection();
 
-if (builder.Environment.IsDevelopment())
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+        policy.AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
+/*if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddCors(options =>
     {
@@ -76,7 +84,7 @@ else
                 .AllowCredentials();
         });
     });
-}
+}*/
 
 builder.Services.Configure<SpotifySettings>(builder.Configuration.GetSection("Spotify"));
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
