@@ -19,6 +19,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
     private readonly SpotifySettings _spotifySettings = spotifySettings.Value;
     
     [HttpGet("login")]
+    [Produces("application/json")]
     [ProducesResponseType(typeof(void),302)]
     [ProducesResponseType(typeof(Response), 500)]
     public IActionResult Login()
@@ -101,6 +102,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
     
     [Authorize]
     [HttpPost("refresh")]
+    [Produces("application/json")]
     [ProducesResponseType(typeof(TokenResponse), 200)]
     [ProducesResponseType(typeof(void),401)]
     [ProducesResponseType(typeof(void),403)]
@@ -152,6 +154,7 @@ public class AuthController(IOptions<SpotifySettings> spotifySettings, ISpotifyS
     
     [Authorize]
     [HttpGet("me")]
+    [Produces("application/json")]
     [ProducesResponseType(typeof(UserDto), 200)]
     [ProducesResponseType(typeof(void),401)]
     [ProducesResponseType(typeof(void),404)]

@@ -13,6 +13,7 @@ namespace vibematch_api.Controllers;
 public class ProfileController(IUserService userService, IMapper mapper) : ControllerBase
 {
     [HttpGet]
+    [Produces("application/json")]
     [Authorize]
     [ProducesResponseType(typeof(UserProfileDto), 200)]
     [ProducesResponseType(typeof(void),401)]
@@ -40,6 +41,7 @@ public class ProfileController(IUserService userService, IMapper mapper) : Contr
     }
     
     [HttpPut]
+    [Produces("application/json")]
     [Authorize]
     [ProducesResponseType(typeof(void),200)]
     [ProducesResponseType(typeof(ValidationErrorResponse),400)]
@@ -76,6 +78,7 @@ public class ProfileController(IUserService userService, IMapper mapper) : Contr
     }
     
     [HttpPost("location")]
+    [Produces("application/json")]
     [Authorize]
     [ProducesResponseType(typeof(void),200)]
     [ProducesResponseType(typeof(ValidationErrorResponse), 400)]

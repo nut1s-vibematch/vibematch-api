@@ -16,6 +16,7 @@ public class MusicController(IMapper mapper, IMusicProfileService musicService,
     IRecommendationService recommendationService) : ControllerBase
 {
     [HttpGet("profile")]
+    [Produces("application/json")]
     [Authorize]
     [ProducesResponseType(typeof(MusicProfileDto), 200)]
     [ProducesResponseType(typeof(void),401)]
@@ -43,6 +44,7 @@ public class MusicController(IMapper mapper, IMusicProfileService musicService,
     }
     
     [HttpPost("profile/refresh")]
+    [Produces("application/json")]
     [Authorize]
     [ProducesResponseType(typeof(void), 200)]
     [ProducesResponseType(typeof(void), 401)]
@@ -74,6 +76,7 @@ public class MusicController(IMapper mapper, IMusicProfileService musicService,
     }
     
     [HttpGet("recommendations")]
+    [Produces("application/json")]
     [Authorize]
     [ProducesResponseType(typeof(RecomendationDto), 200)]
     [ProducesResponseType(typeof(void), 401)]
